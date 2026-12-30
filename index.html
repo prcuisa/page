@@ -664,7 +664,8 @@ function histo(){const c=$('hg');c.hidden=tab!=='pa';if(c.hidden||!last)return;c
   let m=1;for(const q of b)for(let i=1;i<55;i++)m=Math.max(m,q[i]);x.clearRect(0,0,224,100);x.globalCompositeOperation='lighter';for(let k=0;k<3;k++){x.fillStyle=['#c8433a','#3a9a4a','#3f62d8'][k];x.beginPath();x.moveTo(8,94);for(let i=0;i<56;i++)x.lineTo(8+i*208/55,94-86*Math.min(1,b[k][i]/m)**.7);x.lineTo(216,94);x.fill()}x.globalCompositeOperation='source-over'}
 // Signature: ax/ay 0..1 = posisi di dalam jarak tepi, ukuran = % lebar foto, jadi sama di preview dan hasil 4K
 const SS=[['size','Ukuran',4,100],['op','Opasitas',5,100],['pad','Jarak tepi',0,20],['rot','Putar',-180,180],['shd','Bayangan',0,100]];
-const sig={on:true,kind:'logo',text:'Nama Studio',font:'Allura',color:'asli',size:26,op:90,pad:4,rot:0,shd:25,ax:1,ay:1,...(ls('sig')||{})};
+const sig={on:true,kind:'logo',text:'Nama Studio',font:'Allura',color:'asli',size:6,op:90,pad:2,rot:0,shd:25,ax:1,ay:1,...(ls('sig')||{})};
+if(!sig.v){if(sig.size===26&&sig.pad===4){sig.size=6;sig.pad=2}sig.v=2} // bawaan lama 26%/4% ikut pindah ke 6%/2%, setelan sendiri tetap
 let logo=null,ownLogo=false,box=null,stool='size';const keep=()=>ls('sig',sig);
 function mark(w,maxH){ // bitmap signature selebar w px
   let c,x;
