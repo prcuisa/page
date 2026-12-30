@@ -19,11 +19,13 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 header{position:relative;z-index:3;display:flex;align-items:center;gap:4px;padding:calc(8px + var(--t)) var(--r) 8px var(--l)}
 h1{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:0 12px 0 0;white-space:nowrap}
 header .sp{flex:1}#open,#save{white-space:nowrap;flex:none}#open>span::first-letter{text-transform:uppercase}
-#stage{position:relative;display:grid;place-items:center;overflow:hidden;padding:4px 0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#stage{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden;padding:4px 0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 #amb{position:fixed;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);filter:blur(50px) saturate(.8);opacity:.15;pointer-events:none;z-index:-1}
 #cv{max-width:100%;max-height:100%;display:block;transform-origin:center;-webkit-touch-callout:none}
 #stage.drop{outline:2px dashed var(--hot);outline-offset:-10px}
 #tag{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#0d0e0fd9;padding:8px 16px;border-radius:99px;font-size:15px;font-weight:500;pointer-events:none;opacity:0;transition:opacity .25s;width:max-content;max-width:calc(100% - 32px);text-align:center}#tag.on{opacity:1}
+#zb{position:absolute;right:8px;top:8px;display:flex;background:#0d0e0fb3;border-radius:99px;transition:opacity .2s;cursor:default}#zb button{background:none;min-height:44px;min-width:44px;padding:0;font-size:14px;font-variant-numeric:tabular-nums}#zb button:not(#zf){font-size:22px;font-weight:400}#zf{min-width:50px!important}
+#stage.act #zb{opacity:0;pointer-events:none}
 #panel{background:var(--card);border-radius:24px 24px 0 0;height:236px;overflow:hidden}
 .pane{height:100%;padding:12px 0 10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .pad,#sl{padding-left:var(--l);padding-right:var(--r)}
@@ -115,7 +117,7 @@ nav{grid-area:2/2;border:0;border-radius:20px 0 0 0;padding:4px var(--r) 4px 12p
 <input type="file" id="photo" accept="image/*"><label class="b" for="photo" id="open"></label><span class="sp"></span>
 <button class="ic" id="undo" aria-label="Urungkan" title="Urungkan" disabled></button><button class="ic" id="redo" aria-label="Ulangi" title="Ulangi" disabled></button><button class="ic" id="reset" aria-label="Reset semua" title="Reset semua"></button><button class="ic" id="cmp" aria-label="Lihat asli" title="Lihat asli" aria-pressed="false"></button>
 <button id="save" class="main">Simpan</button></header>
-<div id="stage"><canvas id="cv" role="img" aria-label="Pratinjau foto dengan filter"></canvas><svg id="ov" aria-hidden="true"></svg><canvas id="hg" width="224" height="100" hidden aria-hidden="true"></canvas><div id="tag"></div></div>
+<div id="stage"><canvas id="cv" role="img" aria-label="Pratinjau foto dengan filter"></canvas><svg id="ov" aria-hidden="true"></svg><canvas id="hg" width="224" height="100" hidden aria-hidden="true"></canvas><div id="tag"></div><div id="zb" role="group" aria-label="Zoom foto"><button id="zo" aria-label="Perkecil">−</button><button id="zf" aria-label="Paskan seluruh foto ke layar">Pas</button><button id="zi" aria-label="Perbesar">+</button></div></div>
 <main id="panel">
 <section class="pane" id="pf" role="tabpanel" aria-label="Filter">
 <div id="str" class="pad"><label><span id="nm"></span><input type="range" id="amt" min="0" max="100" aria-label="Kekuatan filter"><output id="amtO"></output></label><button class="ic" id="fav" aria-label="Favorit" title="Favorit" aria-pressed="false"></button></div>
@@ -771,15 +773,16 @@ const end=()=>{if(!g)return;clearTimeout(g.t);if(g.h)look(false);g=null};
 const pts=new Map(),Z={k:1,x:0,y:0};let act=null,pin=null,picker=null,tapT=0;
 const uv=e=>{const q=cv.getBoundingClientRect();return [(e.clientX-q.left)/q.width,(e.clientY-q.top)/q.height]};
 const scr=(u,v)=>{const q=cv.getBoundingClientRect(),s=stg.getBoundingClientRect();return [q.left-s.left+u*q.width,q.top-s.top+v*q.height]};
-function zoom(k,fx,fy,dx=0,dy=0){k=Math.max(1,Math.min(8,k));const q=cv.getBoundingClientRect(),cx0=q.left+q.width/2-Z.x,cy0=q.top+q.height/2-Z.y,w=q.width/Z.k,h=q.height/Z.k;fx??=cx0;fy??=cy0;
-  let x=fx-cx0-(fx-cx0-Z.x)*k/Z.k+dx,y=fy-cy0-(fy-cy0-Z.y)*k/Z.k+dy;const mx=w*(k-1)/2,my=h*(k-1)/2;Z.x=Math.max(-mx,Math.min(mx,x));Z.y=Math.max(-my,Math.min(my,y));Z.k=k;cv.style.transform=k===1?'':`translate(${Z.x}px,${Z.y}px) scale(${k})`;over()}
+const ZMIN=.4;function zoom(k,fx,fy,dx=0,dy=0){k=Math.max(ZMIN,Math.min(8,k));if(Math.abs(k-1)<.004)k=1;const q=cv.getBoundingClientRect(),cx0=q.left+q.width/2-Z.x,cy0=q.top+q.height/2-Z.y,w=q.width/Z.k,h=q.height/Z.k;fx??=cx0;fy??=cy0;
+  let x=fx-cx0-(fx-cx0-Z.x)*k/Z.k+dx,y=fy-cy0-(fy-cy0-Z.y)*k/Z.k+dy;const mx=Math.max(0,(w*k-stg.clientWidth)/2),my=Math.max(0,(h*k-stg.clientHeight)/2);Z.x=Math.max(-mx,Math.min(mx,x));Z.y=Math.max(-my,Math.min(my,y));Z.k=k;cv.style.transform=k===1?'':`translate(${Z.x}px,${Z.y}px) scale(${k})`;$('zf').textContent=k===1?'Pas':Math.round(k*100)+'%';$('zo').disabled=k<=ZMIN;$('zi').disabled=k>=8;over()}
+$('zb').onpointerdown=e=>e.stopPropagation();$('zo').onclick=()=>zoom(Z.k/1.4);$('zi').onclick=()=>zoom(Z.k*1.4);$('zf').onclick=()=>zoom(1);
 const pick1=f=>{picker=f;stg.style.cursor=f?'crosshair':''};
 stg.addEventListener('wheel',e=>{e.preventDefault();if(tab!=='pc')zoom(Z.k*Math.exp(-e.deltaY*.0016),e.clientX,e.clientY)},{passive:false});
 stg.onpointerdown=e=>{if(e.button||busy)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pts.size>1){end();act?.cancel?.();act=null;if(drag){drag=null;keep()}if(pts.size===2&&tab!=='pc'){const [a,b]=[...pts.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}}return}
   look(false);if(picker){const f=picker,p=uv(e);if(p.every(v=>v>=0&&v<=1)){pick1(null);f(p)}return}
   const D=tab==='ps'&&hit(e);if(D){e.preventDefault();drag=D;return}
-  if(tools[tab]){act=tools[tab](e);if(act){e.preventDefault();act.id=e.pointerId}return}
+  if(tools[tab]){act=tools[tab](e);if(act){e.preventDefault();act.id=e.pointerId;stg.classList.add('act')}return}
   g={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:setTimeout(()=>{if(g){g.h=true;look(true)}},180)}};
 let drag=null;
 function hit(e){if(!box)return null;const q=cv.getBoundingClientRect(),k=cv.width/q.width,x=(e.clientX-q.left)*k,y=(e.clientY-q.top)*k,z=18*k;
@@ -792,10 +795,10 @@ addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.poi
   if(!g||g.h)return;const x=e.clientX-g.x,y=e.clientY-g.y;if(Math.hypot(x,y)>10){clearTimeout(g.t);g.m=true}
   if(Z.k>1){if(g.m)zoom(Z.k,undefined,undefined,e.clientX-g.lx,e.clientY-g.ly);g.lx=e.clientX;g.ly=e.clientY;return}
   if(tab!=='ps'&&Math.abs(x)>44&&Math.abs(x)>Math.abs(y)*1.5){g=null;step(x<0?1:-1)}});
-for(const n of ['pointerup','pointercancel','blur'])addEventListener(n,e=>{n==='blur'?pts.clear():pts.delete(e.pointerId);if(pts.size<2)pin=null;
+for(const n of ['pointerup','pointercancel','blur'])addEventListener(n,e=>{n==='blur'?pts.clear():pts.delete(e.pointerId);if(pts.size<2){if(pin&&Math.abs(Z.k-1)<.06)zoom(1);pin=null}if(!pts.size)stg.classList.remove('act');
   if(act&&(n==='blur'||act.id===e.pointerId)){const a=act;act=null;n==='pointerup'?a.up?.(e):a.cancel?.()}
   if(drag){drag=null;keep()}
-  if(g&&!g.h&&!g.m&&n==='pointerup'){if(e.timeStamp-tapT<320){zoom(Z.k>1?1:2.5,e.clientX,e.clientY);tapT=0}else tapT=e.timeStamp}end()});
+  if(g&&!g.h&&!g.m&&n==='pointerup'){if(e.timeStamp-tapT<320){zoom(Z.k!==1?1:2.5,e.clientX,e.clientY);tapT=0}else tapT=e.timeStamp}end()});
 addEventListener('resize',()=>zoom(1));stg.oncontextmenu=e=>e.preventDefault();
 // Garis bantu di atas foto (crop, kuas, masker)
 let trail=null,csrc=null;const tools={};
@@ -816,7 +819,7 @@ $('cmp').onclick=()=>look(!hold);
 $('open').innerHTML=ico('open')+'<span><span class="lg">Buka </span>foto</span>';for(const n of ['undo','redo','reset','cmp','fav'])$(n).innerHTML=ico(n);
 const T=[['pf','Filter'],['pa','Atur'],['pc','Crop'],['pr','Hapus'],['pm','Masker'],['ps','Signature'],['pl','LUT'],['pe','Ekspor']],nav=document.querySelector('nav');
 nav.innerHTML=T.map(t=>`<button role="tab" id="n-${t[0]}" aria-controls="${t[0]}">${ico(t[0])}${t[1]}</button>`).join('');
-function go(n){tab=n;$('tag').classList.remove('on');for(const [k] of T){$(k).hidden=k!==n;$('n-'+k).setAttribute('aria-selected',k===n)}$('n-'+n).scrollIntoView({block:'nearest',inline:'center'});tall();if(n!=='pc')info();if(n==='pc')zoom(1);pick1(null);last=null;for(const f of UI)f();reqSig();if(n==='pf')seen()}
+function go(n){tab=n;$('tag').classList.remove('on');for(const [k] of T){$(k).hidden=k!==n;$('n-'+k).setAttribute('aria-selected',k===n)}$('n-'+n).scrollIntoView({block:'nearest',inline:'center'});tall();if(n!=='pc')info();$('zb').hidden=n==='pc';zoom(n==='pc'?1:Z.k);pick1(null);last=null;for(const f of UI)f();reqSig();if(n==='pf')seen()}
 const tall=()=>$('panel').classList.toggle('tall','pspmpc'.includes(tab)||(tab==='pa'&&['kur','mix','grd'].includes(grp)));
 for(const [k] of T)$('n-'+k).onclick=()=>go(k);
 $('fav').onclick=()=>{favs.has(st.id)?favs.delete(st.id):favs.add(st.id);ls('fav',[...favs]);sync();if(cat==='Favorit')list()};
