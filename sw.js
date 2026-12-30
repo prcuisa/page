@@ -1,4 +1,4 @@
-const C='tone-lab-68d1ca6921';
+const C='tone-lab-473c767808';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','ai-w.js','manifest.webmanifest','icon-192.png','icon-512.png'])).then(()=>skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n==='tone-ai-1'||n.startsWith('tone-lab-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 // Halaman: jaringan dulu biar selalu terbaru. Sisanya: cache dulu.
