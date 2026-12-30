@@ -1,9 +1,9 @@
 // Pekerja AI: semua hitungan di perangkat, foto tidak dikirim ke mana pun
-import * as ort from './ort.wasm.min.mjs';
-ort.env.wasm.wasmPaths=new URL('./',import.meta.url).href;ort.env.logLevel='error';
+import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs';
+ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';ort.env.logLevel='error';
 ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1;
 let on='',ses=null,q=Promise.resolve();
-async function pull(parts,total,tell){const B=[];let got=0,t=0;for(const u of parts){const r=await fetch(new URL(u,import.meta.url));if(!r.ok)throw Error('model tidak ditemukan');
+async function pull(parts,total,tell){const B=[];let got=0,t=0;for(const u of parts){const r=await fetch(u);if(!r.ok)throw Error('model tidak ditemukan');
     const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;B.push(value);got+=value.length;if(performance.now()-t>150){t=performance.now();tell(Math.min(.99,got/total))}}}
   const a=new Uint8Array(got);let o=0;for(const b of B){a.set(b,o);o+=b.length}return a}
 const T=(d,s)=>new ort.Tensor('float32',d,s);

@@ -1,4 +1,4 @@
-Komponen pihak ketiga di folder ini
+Komponen pihak ketiga untuk fitur AI. Model diunduh dari GitHub, pustaka dari npm lewat jsDelivr.
 
 hapus.*  LaMa (advimman/lama, versi ONNX dari Carve/LaMa-ONNX), Apache-2.0. Bobot dikompres ke 8/16-bit.
 subjek.onnx  IS-Net / DIS (xuebinqin/DIS), Apache-2.0. Bobot dikompres ke 8-bit. Dataset latihnya (DIS5K) punya syarat nonkomersial.
